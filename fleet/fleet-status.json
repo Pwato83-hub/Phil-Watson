@@ -1,0 +1,37 @@
+{
+  "_publisher_contract": "This file is the fleet status snapshot. Your VPS/Windows job overwrites it with current data and commits+pushes it (any branch this repo session reads). The SessionStart hook renders it at the top of every Claude Code on the web session. Keep the same shape; only values change. 'updatedAt' MUST be a fresh ISO-8601 UTC timestamp each publish so staleness detection works.",
+  "updatedAt": "2026-05-18T00:00:00Z",
+  "generatedBy": "manual-seed (resume doc 2026-05-18) — replace with VPS publisher output",
+  "polymarket": {
+    "realizedSince": "2026-05-07",
+    "realizedTotalUsd": 170.88,
+    "legacyBagMtmUsd": -932,
+    "filterMd5": "436b5bb23ccc99f0cd3e8996e3a6fdd3",
+    "filterTests": "67/67",
+    "botsOnline": 11,
+    "bots": [
+      { "name": "geopolitics",         "realizedPnlUsd": 65.46, "wl": "2/0 +10 redemptions", "openBuysUsd": 0 },
+      { "name": "sport-match-winner",  "realizedPnlUsd": 38.00, "wl": "1/0",  "openBuysUsd": 5 },
+      { "name": "event-day",           "realizedPnlUsd": 28.16, "wl": "30/1", "openBuysUsd": 35 },
+      { "name": "grinder",             "realizedPnlUsd": 25.48, "wl": "10/0", "openBuysUsd": 60 },
+      { "name": "pre-may5-leak",       "realizedPnlUsd": 13.41, "wl": "10/0", "openBuysUsd": 54 },
+      { "name": "tournament-long-tail","realizedPnlUsd": 0.38,  "wl": "1/0",  "openBuysUsd": 30 },
+      { "name": "verdict",             "realizedPnlUsd": 0.00,  "wl": "0/0",  "openBuysUsd": 10 }
+    ]
+  },
+  "hyperliquid": {
+    "realizedSinceUsd": 22,
+    "bots": [
+      { "name": "trend-follower-live", "status": "active",   "realizedPnlUsd": 77.57, "note": "11/11 winners, 3% trailing stop validated" },
+      { "name": "yf10-live",           "status": "armed",     "realizedPnlUsd": 0,     "note": "unstuck May 11, fires 23:55 UTC daily" },
+      { "name": "funding-arb-live",    "status": "idle-scan", "realizedPnlUsd": -45,   "note": "patched: spot-depth pre-check + 4h cooldown, no longer churning fees" }
+    ]
+  },
+  "watchItems": [
+    "bonding-server orderCount was 0 right after the May 18 risk-manager fix — verify whether it has started filling (if still 0 = separate bonding bug, NOT the breaker)",
+    "Main Polymarket mark-to-market: expect flat-then-up as legacy bag resolves over 1-2 weeks",
+    "MON unhedged short: leave per Philip, liquidation far away",
+    "May 19 fleet review: scale-up decisions on post-legacy-bag clean baseline"
+  ],
+  "notes": "risk-manager daily-loss breaker fixed 2026-05-18 (was denying ALL Main trades May 11-18 by miscounting legacy-bag resolutions as today's loss). Main never lost money — just couldn't deploy ~$1055 cash."
+}
