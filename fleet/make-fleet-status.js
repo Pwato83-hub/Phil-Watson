@@ -13,6 +13,7 @@
 
 'use strict';
 
+const fs = require('fs');
 const https = require('https');
 const http = require('http');
 
@@ -36,23 +37,39 @@ function fetchJson(url, timeoutMs = 10000) {
   });
 }
 
+// Try a local state file first, fall back to a localhost HTTP endpoint.
+// Local file is preferred: no network, no auth, can't be scraped.
+async function loadSource(name, fileEnv, urlEnv) {
+  const file = process.env[fileEnv];
+  if (file && fs.existsSync(file)) {
+    try {
+      return JSON.parse(fs.readFileSync(file, 'utf8'));
+    } catch (e) {
+      throw new Error(`${name}: ${file} exists but is unreadable JSON: ${e.message}`);
+    }
+  }
+  const url = process.env[urlEnv];
+  if (url) return fetchJson(url);
+  throw new Error(
+    `${name}: set ${fileEnv} (preferred) or ${urlEnv}. ` +
+    'Refusing to publish placeholder data.'
+  );
+}
+
 // ===================================================================
 // WIRE YOUR REAL SOURCES HERE. This is the only block you edit.
-// Point these at whatever the VPS/Windows aggregator already exposes
-// (dashboard JSON endpoint, each bot's /status, a local state file...).
-// Return the shape consumed below. Throw if data is unavailable —
-// publishing a fake snapshot is worse than publishing a stale one.
+// On the VPS set, per source, EITHER a file path OR a localhost URL:
+//   POLY_STATUS_FILE=/path/state.json   POLY_STATUS_URL=http://127.0.0.1:PORT/status
+//   HL_STATUS_FILE=/path/state.json     HL_STATUS_URL=http://127.0.0.1:PORT/status
+// File wins if present; URL is the fallback. Map the fields below to
+// match your actual JSON. Throw if data is unavailable — publishing a
+// fake snapshot is worse than publishing a stale one.
 // ===================================================================
 async function collectFleetData() {
-  const POLY = process.env.POLY_STATUS_URL;
-  const HL = process.env.HL_STATUS_URL;
-  if (!POLY || !HL) {
-    throw new Error(
-      'Set POLY_STATUS_URL and HL_STATUS_URL (or replace collectFleetData() ' +
-      'with direct reads of your aggregator). Refusing to publish placeholder data.'
-    );
-  }
-  const [poly, hl] = await Promise.all([fetchJson(POLY), fetchJson(HL)]);
+  const [poly, hl] = await Promise.all([
+    loadSource('polymarket', 'POLY_STATUS_FILE', 'POLY_STATUS_URL'),
+    loadSource('hyperliquid', 'HL_STATUS_FILE', 'HL_STATUS_URL'),
+  ]);
 
   // Map your endpoints' fields onto the snapshot schema. Adjust the
   // right-hand sides to match your actual JSON; the left-hand keys are
